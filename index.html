@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>コーディング課題 ランダムスピナー</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .spinner-ring { animation: spin-ring 1.2s ease-in-out; }
+  @keyframes spin-ring { 0%{transform:rotate(0deg)} 100%{transform:rotate(1440deg)} }
+  .slide-up { animation: slideUp 0.4s ease; }
+  @keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .timer-bar { transition: width 1s linear; }
+  .badge-easy { background:#dcfce7; color:#166534; }
+  .badge-medium { background:#fef9c3; color:#854d0e; }
+  .badge-hard { background:#fee2e2; color:#991b1b; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-slate-800 min-h-screen text-white" aria-label="コーディング課題ランダムスピナー">
+
+<div class="max-w-2xl mx-auto p-4 py-8">
+  <!-- Header -->
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-bold mb-1">⚡ コーディング課題スピナー</h1>
+    <p class="text-gray-400">ランダムに課題を引いてタイムアタック！</p>
+  </div>
+
+  <!-- Settings -->
+  <div class="bg-gray-800 rounded-2xl p-5 mb-6">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div>
+        <label class="text-xs text-gray-400 uppercase font-bold mb-2 block">難易度</label>
+        <div class="flex flex-col gap-1.5">
+          <button class="diff-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-diff="easy" aria-label="難易度: 易">🟢 易 (10分)</button>
+          <button class="diff-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-diff="medium" aria-label="難易度: 中">🟡 中 (30分)</button>
+          <button class="diff-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-diff="hard" aria-label="難易度: 難">🔴 難 (60分)</button>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-gray-400 uppercase font-bold mb-2 block">言語</label>
+        <div class="flex flex-col gap-1.5">
+          <button class="lang-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-lang="Python" aria-label="言語: Python">🐍 Python</button>
+          <button class="lang-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-lang="JavaScript" aria-label="言語: JavaScript">🟨 JavaScript</button>
+          <button class="lang-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-lang="Go" aria-label="言語: Go">🔵 Go</button>
+          <button class="lang-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-lang="Rust" aria-label="言語: Rust">🦀 Rust</button>
+          <button class="lang-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-lang="Java" aria-label="言語: Java">☕ Java</button>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-gray-400 uppercase font-bold mb-2 block">カテゴリ</label>
+        <div id="cat-btns" class="flex flex-col gap-1.5">
+          <button class="cat-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-cat="all" aria-label="カテゴリ: 全て">🎲 全てから</button>
+          <button class="cat-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-cat="array" aria-label="カテゴリ: 配列">📊 配列</button>
+          <button class="cat-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-cat="string" aria-label="カテゴリ: 文字列">📝 文字列</button>
+          <button class="cat-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-cat="math" aria-label="カテゴリ: 数学">🔢 数学</button>
+          <button class="cat-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-cat="dp" aria-label="カテゴリ: DP">🧩 DP</button>
+          <button class="cat-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-cat="graph" aria-label="カテゴリ: グラフ">🕸️ グラフ</button>
+          <button class="cat-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-cat="sort" aria-label="カテゴリ: ソート">↕️ ソート</button>
+          <button class="cat-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-cat="binary" aria-label="カテゴリ: 二分探索">🔍 二分探索</button>
+          <button class="cat-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-cat="recursion" aria-label="カテゴリ: 再帰">🔁 再帰</button>
+          <button class="cat-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-cat="hash" aria-label="カテゴリ: ハッシュ">🗂️ ハッシュ</button>
+          <button class="cat-btn px-4 py-2 rounded-lg border border-gray-600 text-left text-sm font-semibold transition hover:bg-gray-700" data-cat="tree" aria-label="カテゴリ: 木">🌲 木</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spin Button -->
+  <div class="text-center mb-6">
+    <button id="btn-spin" class="relative px-12 py-4 bg-indigo-600 hover:bg-indigo-500 rounded-full font-bold text-xl transition transform hover:scale-105 active:scale-95" aria-label="問題を引く">
+      🎰 問題を引く！
+    </button>
+  </div>
+
+  <!-- Result Card -->
+  <div id="result-card" class="hidden slide-up">
+    <div class="bg-gray-800 rounded-2xl p-6 mb-4 border border-gray-600">
+      <div class="flex items-start justify-between mb-4">
+        <div class="flex gap-2 flex-wrap">
+          <span id="r-diff" class="text-xs px-3 py-1 rounded-full font-bold"></span>
+          <span id="r-cat" class="text-xs px-3 py-1 rounded-full bg-gray-700 text-gray-300 font-semibold"></span>
+          <span id="r-lang" class="text-xs px-3 py-1 rounded-full bg-indigo-900 text-indigo-300 font-semibold"></span>
+        </div>
+        <span id="r-time-limit" class="text-xs text-gray-400 font-semibold"></span>
+      </div>
+      <h2 class="text-2xl font-bold mb-3" id="r-title"></h2>
+      <p class="text-gray-300 text-sm mb-4" id="r-description"></p>
+      <div class="bg-gray-900 rounded-xl p-4">
+        <p class="text-xs text-gray-500 uppercase mb-2 font-semibold">ヒント</p>
+        <ul class="text-sm text-gray-300 space-y-1" id="r-hints"></ul>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="bg-gray-800 rounded-2xl p-5 mb-4">
+      <div class="flex items-center justify-between mb-3">
+        <span class="font-bold">⏱ タイマー</span>
+        <span class="text-2xl font-mono font-bold" id="timer-display">--:--</span>
+      </div>
+      <div class="w-full bg-gray-700 rounded-full h-3 mb-3">
+        <div id="timer-bar" class="timer-bar bg-green-500 h-3 rounded-full" style="width:100%"></div>
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-timer-start" class="flex-1 py-2 bg-green-600 hover:bg-green-500 rounded-xl font-semibold text-sm transition" aria-label="タイマー開始">▶ 開始</button>
+        <button id="btn-timer-pause" class="flex-1 py-2 bg-yellow-600 hover:bg-yellow-500 rounded-xl font-semibold text-sm transition" aria-label="タイマー一時停止">⏸ 一時停止</button>
+        <button id="btn-timer-reset" class="flex-1 py-2 bg-gray-600 hover:bg-gray-500 rounded-xl font-semibold text-sm transition" aria-label="タイマーリセット">🔄 リセット</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="bg-gray-800 rounded-2xl p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-gray-300">📋 履歴</h3>
+      <button id="btn-clear-history" class="text-xs text-gray-500 hover:text-gray-300 transition" aria-label="履歴をクリア">クリア</button>
+    </div>
+    <div id="history-list" class="space-y-2 max-h-64 overflow-y-auto">
+      <p class="text-gray-500 text-sm text-center py-4">まだ問題を引いていません</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const KATAS = [
+  // Array
+  { cat:'array', diff:'easy', title:'配列の最大値を求める', desc:'整数の配列が与えられる。最大値を返せ。ただし組み込みmax()は使わないこと。', hints:['ループで全要素を走査する','現在の最大値を変数に保持する','初期値は配列の先頭要素'] },
+  { cat:'array', diff:'easy', title:'配列の重複除去', desc:'整数配列から重複を除いたユニークな要素のリストを返せ（順序は保持する）。', hints:['見た要素をSetで管理する','出現済みかチェックしながらループ','O(n)で解ける'] },
+  { cat:'array', diff:'medium', title:'二つの和 (Two Sum)', desc:'整数配列と目標値targetが与えられる。和がtargetになる2つの要素のインデックスを返せ（重複要素あり）。', hints:['ハッシュマップでO(n)解法がある','現在の要素に対して target-current を検索','同一インデックスを2回使わない'] },
+  { cat:'array', diff:'medium', title:'最大連続部分配列 (Kadane)', desc:'整数配列の中で和が最大となる連続した部分配列の和を返せ。負の要素も含む場合がある。', hints:['Kadaneアルゴリズムを使う','現在の和が負になったらリセット','O(n)時間・O(1)空間'] },
+  { cat:'array', diff:'hard', title:'トラップする雨水 (Trapping Rain Water)', desc:'ビル高さの配列が与えられる。ビルとビルの間に溜まる雨水の合計量を求めよ。', hints:['各インデックスの左右最大値を前計算','水量 = min(左最大,右最大) - 現在の高さ','2ポインタ法でO(n)空間を削減できる'] },
+
+  // String
+  { cat:'string', diff:'easy', title:'文字列の反転', desc:'文字列を受け取って、文字の順序を逆にした文字列を返せ。', hints:['2ポインタを使って両端からスワップ','スライス記法 s[::-1] でも可','再帰でも解ける'] },
+  { cat:'string', diff:'easy', title:'回文チェック', desc:'文字列が回文（左右対称）かどうかを判定せよ。英数字のみを考慮し、大文字小文字は無視する。', hints:['前処理で英数字以外を除去する','2ポインタで両端から比較','反転した文字列と元の文字列を比較'] },
+  { cat:'string', diff:'medium', title:'最長の括弧', desc:'括弧のみからなる文字列が与えられる。正しく対応した括弧の最長の部分文字列の長さを求めよ。', hints:['スタックを使って開き括弧の位置を記録','DP解法もある','現在の有効な部分の開始位置をトラック'] },
+  { cat:'string', diff:'medium', title:'アナグラムのグループ化', desc:'文字列の配列が与えられる。アナグラム同士を同じグループにまとめて返せ。', hints:['各文字列をソートしてハッシュキーにする','ハッシュマップで同じキーのものをグループ化','Counter/Mapを使ったアプローチもある'] },
+  { cat:'string', diff:'hard', title:'最小ウィンドウ部分文字列', desc:'文字列sとtが与えられる。sの中でtの全文字を含む最小のウィンドウ（部分文字列）を求めよ。', hints:['スライディングウィンドウ法','2つのハッシュマップで文字カウント管理','左右ポインタを使ってウィンドウを調整'] },
+
+  // Math
+  { cat:'math', diff:'easy', title:'フィボナッチ数列のN番目', desc:'非負整数Nが与えられる。フィボナッチ数列のN番目の値を返せ（F(0)=0, F(1)=1）。', hints:['再帰で実装（メモ化を忘れずに）','ボトムアップDPでもO(n)','行列累乗でO(log n)に改善可能'] },
+  { cat:'math', diff:'easy', title:'素数判定', desc:'正整数Nが素数かどうかを判定するis_prime(n)関数を実装せよ。できるだけ効率的に。', hints:['2からsqrt(n)まで割り切れるか確認','2と奇数のみチェックすれば半分の計算量','エラトステネスの篩は複数の素数判定向き'] },
+  { cat:'math', diff:'medium', title:'最大公約数と最小公倍数', desc:'2つの整数a,bの最大公約数(GCD)と最小公倍数(LCM)を求めよ。組み込み関数は使わないこと。', hints:['ユークリッドの互除法でGCDを求める','LCM = a * b / GCD(a, b)','再帰版と反復版の両方を実装してみよう'] },
+  { cat:'math', diff:'hard', title:'クレイジーな指数 (Fast Power)', desc:'a^b mod m を高速に計算せよ（a,b は最大10^18の整数）。組み込みのpow()は使わないこと。', hints:['繰り返し二乗法（Binary Exponentiation）','bを2進数で考える','オーバーフローに注意（long long / BigInt を使う）'] },
+
+  // DP
+  { cat:'dp', diff:'easy', title:'コイン枚数最小化', desc:'硬貨の種類の配列と目標額amountが与えられる。目標額に達するのに必要な最小の硬貨枚数を求めよ。', hints:['DPテーブルを amount+1 のサイズで初期化','dp[i] = i円を作る最小枚数','dp[0]=0 から積み上げる（ボトムアップ）'] },
+  { cat:'dp', diff:'medium', title:'ナップサック問題 (0/1)', desc:'重さと価値のペアの配列とナップサックの容量Wが与えられる。価値の合計が最大になるように品物を選べ。', hints:['2D DPテーブル[品物数][容量]を使う','各品物を入れる/入れないの選択','O(n*W)の時間複雑度'] },
+  { cat:'dp', diff:'medium', title:'最長共通部分列 (LCS)', desc:'2つの文字列が与えられる。最長共通部分列の長さを求めよ（部分文字列でなく、連続でなくてよい）。', hints:['2D DPテーブル[len(s1)+1][len(s2)+1]','文字が一致: dp[i][j] = dp[i-1][j-1] + 1','文字が不一致: max(dp[i-1][j], dp[i][j-1])'] },
+  { cat:'dp', diff:'hard', title:'最長増加部分列 (LIS)', desc:'整数配列が与えられる。最長増加部分列の長さを求めよ。O(n log n)を目指せ。', hints:['O(n²) DPは素直に解ける','O(n log n): patience sorting + 二分探索','tails配列で現在の候補を管理する'] },
+
+  // Graph
+  { cat:'graph', diff:'easy', title:'深さ優先探索 (DFS)', desc:'隣接リストで表された無向グラフとスタートノードが与えられる。DFSで全ノードを訪問順に返せ。', hints:['スタック（再帰）を使う','訪問済みSetでサイクルを防ぐ','再帰版と反復版を両方実装してみよう'] },
+  { cat:'graph', diff:'medium', title:'最短経路 (BFS)', desc:'重み無し有向グラフでstartからendまでの最短経路のホップ数を求めよ。到達不能の場合は-1を返せ。', hints:['BFSキューに(ノード, 距離)を入れる','訪問済みSetで同じノードを再訪しない','レベル別に処理するBFSのパターンを意識する'] },
+  { cat:'graph', diff:'hard', title:'トポロジカルソート', desc:'DAG（有向非巡回グラフ）のトポロジカルソートを実装せよ。グラフが閉路を含む場合はエラーを返せ。', hints:['カーンのアルゴリズム（入次数ベース）','DFSベースのアルゴリズムも可','閉路検出: 全ノードが処理されたか確認'] },
+
+  // Sort
+  { cat:'sort', diff:'easy', title:'バブルソート実装', desc:'整数配列をバブルソートで昇順にソートせよ。組み込みのsort()は使わないこと。', hints:['外ループ: n-1回繰り返す','内ループ: 隣接要素を比較してスワップ','最適化: 1パスでスワップがなければ終了'] },
+  { cat:'sort', diff:'medium', title:'マージソート実装', desc:'整数配列をマージソートで昇順にソートせよ。O(n log n)を目指せ。', hints:['分割統治: 配列を半分に分ける','左右それぞれを再帰的にソート','2つのソート済み配列をマージする'] },
+  { cat:'sort', diff:'medium', title:'ソートされていない最大のK個', desc:'整数配列と整数Kが与えられる。K番目に大きい要素を効率的に求めよ。', hints:['クイックセレクト: クイックソートのpartitionを利用','ヒープを使うとO(n log k)','完全にソートする必要はない'] },
+
+  // Binary Search
+  { cat:'binary', diff:'easy', title:'二分探索の実装', desc:'ソート済み整数配列とターゲット値が与えられる。ターゲットのインデックスを返せ（なければ-1）。', hints:['low, high, mid ポインタを使う','mid < target なら low = mid+1','mid > target なら high = mid-1'] },
+  { cat:'binary', diff:'medium', title:'回転ソート済み配列で検索', desc:'回転したソート済み配列（例:[4,5,6,7,0,1,2]）でターゲットを二分探索せよ。', hints:['midを使って左右どちらがソート済みか判定','ソート済みの側にターゲットがあるか確認','O(log n)で解く必要がある'] },
+  { cat:'binary', diff:'hard', title:'2Dマトリックスで検索', desc:'行・列方向にソートされたm×nの整数行列でターゲットを効率的に探せ。', hints:['右上または左下からスタート','ターゲット>現在: 行を一つ下げる/左に移動','O(m+n)の解法がある'] },
+
+  // Recursion
+  { cat:'recursion', diff:'easy', title:'階乗を再帰で計算', desc:'非負整数Nの階乗N!を再帰で計算せよ。末尾再帰最適化版も実装せよ。', hints:['基底ケース: factorial(0) = 1','再帰ケース: n * factorial(n-1)','末尾再帰: アキュムレータ引数を使う'] },
+  { cat:'recursion', diff:'medium', title:'ハノイの塔', desc:'N枚のディスクを3本の柱でA→Cに移動するハノイの塔を解け。移動手順を全て出力せよ。', hints:['再帰的に考える: N-1枚をBに移動してから','基底ケース: 1枚ならA→Cに直接移動','移動回数は必ず 2^N - 1 回'] },
+  { cat:'recursion', diff:'hard', title:'N-Queens問題', desc:'N×NのチェスボードにN個のクイーンをどのクイーンも互いに攻撃できない配置の全解を求めよ。', hints:['バックトラッキングで各行に1個ずつ置く','列・対角線の衝突チェックをSetで管理','解の個数だけ求めるなら枝刈りで最適化'] },
+
+  // Hash
+  { cat:'hash', diff:'easy', title:'最頻出要素を求める', desc:'整数の配列が与えられる。最も頻繁に出現する要素とその出現回数を返せ。', hints:['ハッシュマップで出現回数をカウント','全エントリを走査して最大値を見つける','Pythonならcollections.Counterが便利'] },
+  { cat:'hash', diff:'medium', title:'サブ配列の和がKになる個数', desc:'整数配列とKが与えられる。連続する部分配列の和がKになる部分配列の個数を返せ。', hints:['累積和を使う','prefix[i] - prefix[j] = K となるjを探す','ハッシュマップで累積和の出現回数を管理'] },
+  { cat:'hash', diff:'hard', title:'最長連続数列', desc:'整数配列が与えられる。最長の連続した整数列の長さを求めよ。O(n)で解くこと。', hints:['全要素をハッシュセットに入れる','各数nについてn-1がセットにない時だけ連続列の開始点','連続して次の数を探しカウント'] },
+
+  // Tree
+  { cat:'tree', diff:'easy', title:'二分木の深さ', desc:'二分木の最大深さ（ルートから最も遠い葉までのパス上のノード数）を求めよ。', hints:['再帰: max(左の深さ, 右の深さ) + 1','BFSでもレベル数をカウントできる','基底ケース: nodeがNullの時0を返す'] },
+  { cat:'tree', diff:'medium', title:'二分探索木の検証', desc:'与えられた二分木が有効なBST（二分探索木）かどうかを検証せよ。', hints:['各ノードに有効な値の範囲(min, max)を渡す','左サブツリー: maxはnode.val未満','右サブツリー: minはnode.valより大きい'] },
+  { cat:'tree', diff:'hard', title:'二分木の経路の最大和', desc:'二分木の任意のノードから開始・終了できる経路の最大値の和を求めよ（経路は少なくとも1ノード必要）。', hints:['各ノードで「現在のノードを経由する最大和」を計算','左右の利益（正の場合のみ加算）を考慮','グローバル変数で最大和を更新しながら再帰'] },
+];
+
+const DIFF_LABELS = { easy:'🟢 易', medium:'🟡 中', hard:'🔴 難' };
+const DIFF_TIMES  = { easy: 600, medium: 1800, hard: 3600 };
+const CAT_ICONS   = { array:'📊', string:'📝', math:'🔢', dp:'🧩', graph:'🕸️', sort:'↕️', binary:'🔍', recursion:'🔁', hash:'🗂️', tree:'🌲' };
+
+let state = {
+  selectedDiff: 'medium',
+  selectedLang: 'Python',
+  selectedCat: 'all',
+  currentKata: null,
+  history: [],
+  timer: { seconds: 0, total: 0, running: false, interval: null },
+};
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem('kata-spinner-history') || '[]'); } catch { return []; }
+}
+function saveHistory() {
+  localStorage.setItem('kata-spinner-history', JSON.stringify(state.history.slice(-30)));
+}
+
+function setOption(type, val, selector) {
+  state[type] = val;
+  document.querySelectorAll(selector).forEach(btn => {
+    const active = btn.dataset[type.replace('selected','').toLowerCase()] === val || btn.dataset[type] === val;
+    btn.classList.toggle('bg-indigo-600', active);
+    btn.classList.toggle('border-indigo-500', active);
+  });
+}
+
+function spin() {
+  let pool = KATAS.filter(k => k.diff === state.selectedDiff);
+  if (state.selectedCat !== 'all') pool = pool.filter(k => k.cat === state.selectedCat);
+  if (pool.length === 0) { alert('選択した条件の課題がありません。設定を変えてください。'); return; }
+
+  // Avoid immediate repeat
+  let kata;
+  const lastId = state.history.length > 0 ? state.history[state.history.length - 1].title : null;
+  if (pool.length > 1) {
+    const filtered = pool.filter(k => k.title !== lastId);
+    kata = filtered[Math.floor(Math.random() * filtered.length)];
+  } else {
+    kata = pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  state.currentKata = kata;
+  state.history.push({ title: kata.title, diff: kata.diff, cat: kata.cat, lang: state.selectedLang, ts: new Date().toLocaleString('ja-JP') });
+  saveHistory();
+
+  renderKata(kata);
+  resetTimer(DIFF_TIMES[kata.diff]);
+  renderHistory();
+
+  const btn = document.getElementById('btn-spin');
+  btn.disabled = true;
+  setTimeout(() => btn.disabled = false, 600);
+}
+
+function renderKata(kata) {
+  document.getElementById('result-card').classList.remove('hidden');
+  document.getElementById('result-card').className = 'slide-up';
+
+  const diffColors = { easy:'badge-easy', medium:'badge-medium', hard:'badge-hard' };
+  const diffEl = document.getElementById('r-diff');
+  diffEl.textContent = DIFF_LABELS[kata.diff];
+  diffEl.className = `text-xs px-3 py-1 rounded-full font-bold ${diffColors[kata.diff]}`;
+
+  document.getElementById('r-cat').textContent = `${CAT_ICONS[kata.cat]} ${kata.cat}`;
+  document.getElementById('r-lang').textContent = state.selectedLang;
+  document.getElementById('r-time-limit').textContent = `制限: ${DIFF_TIMES[kata.diff]/60}分`;
+  document.getElementById('r-title').textContent = kata.title;
+  document.getElementById('r-description').textContent = kata.desc;
+
+  const hints = document.getElementById('r-hints');
+  hints.innerHTML = kata.hints.map(h => `<li class="flex gap-2"><span class="text-indigo-400">•</span><span>${h}</span></li>`).join('');
+}
+
+// Timer
+function resetTimer(seconds) {
+  clearInterval(state.timer.interval);
+  state.timer = { seconds, total: seconds, running: false, interval: null };
+  updateTimerDisplay();
+  document.getElementById('timer-bar').style.width = '100%';
+  document.getElementById('timer-bar').className = 'timer-bar bg-green-500 h-3 rounded-full';
+}
+
+function updateTimerDisplay() {
+  const s = state.timer.seconds;
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  document.getElementById('timer-display').textContent = `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  const pct = state.timer.total > 0 ? (s / state.timer.total) * 100 : 0;
+  document.getElementById('timer-bar').style.width = `${pct}%`;
+  const bar = document.getElementById('timer-bar');
+  if (pct > 50) bar.className = 'timer-bar bg-green-500 h-3 rounded-full';
+  else if (pct > 20) bar.className = 'timer-bar bg-yellow-500 h-3 rounded-full';
+  else bar.className = 'timer-bar bg-red-500 h-3 rounded-full';
+}
+
+function startTimer() {
+  if (state.timer.running || state.timer.seconds === 0) return;
+  state.timer.running = true;
+  state.timer.interval = setInterval(() => {
+    state.timer.seconds--;
+    updateTimerDisplay();
+    if (state.timer.seconds <= 0) {
+      clearInterval(state.timer.interval);
+      state.timer.running = false;
+      document.getElementById('timer-display').textContent = '⏰ 時間切れ！';
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(state.timer.interval);
+  state.timer.running = false;
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (state.history.length === 0) {
+    list.innerHTML = '<p class="text-gray-500 text-sm text-center py-4">まだ問題を引いていません</p>';
+    return;
+  }
+  list.innerHTML = [...state.history].reverse().map((h, i) => `
+    <div class="flex items-center gap-2 py-1.5 border-b border-gray-700 text-sm">
+      <span class="text-gray-500 text-xs">${h.ts}</span>
+      <span class="font-semibold flex-1 truncate">${h.title}</span>
+      <span class="text-xs px-2 py-0.5 rounded bg-gray-700 text-gray-400">${h.lang}</span>
+    </div>
+  `).join('');
+}
+
+// Init
+state.history = loadHistory();
+renderHistory();
+
+// Set defaults
+setOption('selectedDiff', 'medium', '.diff-btn');
+setOption('selectedLang', 'Python', '.lang-btn');
+setOption('selectedCat', 'all', '.cat-btn');
+
+document.getElementById('btn-spin').addEventListener('click', spin);
+document.getElementById('btn-timer-start').addEventListener('click', startTimer);
+document.getElementById('btn-timer-pause').addEventListener('click', pauseTimer);
+document.getElementById('btn-timer-reset').addEventListener('click', () => { if (state.currentKata) resetTimer(DIFF_TIMES[state.currentKata.diff]); });
+document.getElementById('btn-clear-history').addEventListener('click', () => { state.history=[]; saveHistory(); renderHistory(); });
+
+document.querySelectorAll('.diff-btn').forEach(btn => btn.addEventListener('click', () => setOption('selectedDiff', btn.dataset.diff, '.diff-btn')));
+document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => setOption('selectedLang', btn.dataset.lang, '.lang-btn')));
+document.querySelectorAll('.cat-btn').forEach(btn => btn.addEventListener('click', () => setOption('selectedCat', btn.dataset.cat, '.cat-btn')));
+
+function setOption(key, val, sel) {
+  state[key] = val;
+  document.querySelectorAll(sel).forEach(btn => {
+    const btnVal = btn.dataset.diff || btn.dataset.lang || btn.dataset.cat;
+    const active = btnVal === val;
+    btn.classList.toggle('bg-indigo-600', active);
+    btn.classList.toggle('border-indigo-500', active);
+    btn.classList.toggle('text-white', active);
+  });
+}
+// Re-apply defaults after function redefinition
+setOption('selectedDiff', 'medium', '.diff-btn');
+setOption('selectedLang', 'Python', '.lang-btn');
+setOption('selectedCat', 'all', '.cat-btn');
+</script>
+</body>
+</html>
